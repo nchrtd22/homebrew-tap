@@ -1,8 +1,8 @@
 cask "twos" do
   os linux: "linux"
 
-  version "1.22.0"
-  sha256 "ff7e19eae0a17a5108165c9353bd353f8c87e3b2d6f960f87ed205b5d809274d"
+  version "1.25.0"
+  sha256 "21aeaa9774b0cc72775a0e517aeb6daae1cdef1320595bf96abef5427b33c161"
 
   url "https://twosapp.com/api/desktop/updates/Twos-#{version}.AppImage"
   name "Twos"
