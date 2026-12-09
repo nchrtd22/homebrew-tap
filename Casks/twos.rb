@@ -1,8 +1,8 @@
 cask "twos" do
   os linux: "linux"
 
-  version "1.25.0"
-  sha256 "21aeaa9774b0cc72775a0e517aeb6daae1cdef1320595bf96abef5427b33c161"
+  version "1.26.2"
+  sha256 "19b4d31d940368b137aca9b24562d2d42a365d0eb9512d1e48b1bc4882ceea8d"
 
   url "https://twosapp.com/api/desktop/updates/Twos-#{version}.AppImage"
   name "Twos"
@@ -58,5 +58,9 @@ cask "twos" do
 
   # Electron userData. The app sets its name at runtime, so both plausible
   # names are listed; adjust after your first run if only one is created.
-  zap trash: ["~/.config/Twos", "~/.config/newtwos", "~/.config/desktop-updater"]
+  zap trash: [
+    "~/.config/desktop-updater",
+    "~/.config/newtwos",
+    "~/.config/Twos",
+  ]
 end
