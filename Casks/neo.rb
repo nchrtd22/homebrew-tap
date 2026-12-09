@@ -1,8 +1,8 @@
 cask "neo" do
   os linux: "linux"
 
-  version "2.0.0"
-  sha256 "4eef0a75ad20a1436a59df17779f5a15e420341bda9716e3ee37c123f532fe7b"
+  version "2.0.2"
+  sha256 "d12750d590066d6e4518c8cc659b51b67ef331412f52670da88b66fda590c2bb"
 
   url "https://github.com/hughhowey/neo/releases/download/v#{version}/NEO-#{version}.AppImage"
   name "NEO"
@@ -57,5 +57,8 @@ cask "neo" do
 
   # Electron userData. The app sets its name at runtime; both plausible
   # names are listed — adjust after your first run if only one is created.
-  zap trash: ["~/.config/neo", "~/.config/NEO"]
+  zap trash: [
+    "~/.config/neo",
+    "~/.config/NEO",
+  ]
 end
