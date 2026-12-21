@@ -24,6 +24,14 @@ brew tap nchrtd22/homebrew-tap
 | `qualcoder` | QualCoder — qualitative data analysis for text, images, audio, video |
 | `twos` | Twos — notes and journaling desktop app |
 
+## Formulae
+
+| Formula | What it installs |
+|---------|------------------|
+| `luciole` | Luciole — native Wayland file manager, built from source (C++23, Wayland/EGL) |
+
+Install with `brew install nchrtd22/tap/luciole` (formulae don't use the `--cask` flag), then run it from the terminal with `luciole`. An application-launcher entry additionally requires Homebrew's share dir in `XDG_DATA_DIRS`.
+
 ## Notes
 
 - **Requirements:** [Homebrew](https://brew.sh) on Linux (x86_64)
