@@ -1,8 +1,9 @@
-name: Check casks
+name: Check casks and formulae
 on:
   pull_request:
     paths:
       - "Casks/*.rb"
+      - "Formula/*.rb"
 jobs:
   fetch-check:
     runs-on: ubuntu-latest
@@ -24,5 +25,13 @@ jobs:
             cask=$(basename "$f" .rb)
             echo "::group::Fetching nchrtd22/tap/$cask"
             brew fetch --cask "nchrtd22/tap/$cask"
+            echo "::endgroup::"
+          done
+      - name: Fetch changed formulae (verifies URL + sha256 + resources)
+        run: |
+          for f in $(git diff --name-only "${{ github.event.pull_request.base.sha }}" HEAD -- 'Formula/*.rb'); do
+            formula=$(basename "$f" .rb)
+            echo "::group::Fetching nchrtd22/tap/$formula"
+            brew fetch --formula "nchrtd22/tap/$formula"
             echo "::endgroup::"
           done
