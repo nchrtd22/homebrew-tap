@@ -1,26 +1,42 @@
-name: Smoke-test casks
+name: Smoke-test casks and formulae
 
-# Installs every changed cask for real — this exercises everything
+# Installs every changed cask AND formula for real — this exercises everything
 # check.yml cannot: preflight_steps (chdir bugs, unpacking), artifact
-# staging, the .desktop install, and brew audit. Inspired by
-# castrojo/tap's test-installation.yml, but using this tap's own
-# PR-staging pattern (git fetch + FETCH_HEAD) instead of a symlink
-# into Library/Taps, which is adjacent to the TapRemoteMismatchError
-# scar documented in AGENTS.md.
+# staging, the .desktop install, and brew audit. Formulae additionally get a
+# real source build plus their own `brew test` block (luciole's asserts that
+# `luciole --version` runs headless and reports the right version).
+# Inspired by castrojo/tap's test-installation.yml, but using this tap's own
+# PR-staging pattern (git fetch + FETCH_HEAD) instead of a symlink into
+# Library/Taps, which is adjacent to the TapRemoteMismatchError scar
+# documented in AGENTS.md.
+#
+# Formula builds compile from source on the runner (~10-25 min for luciole
+# on 4 vCPUs including dependency pours), hence the generous job timeout.
+# The runner is stock Ubuntu, not the GNOME OS-based host this tap targets —
+# host-specific quirks (multiarch lib dirs, gvfs module paths) are only
+# testable on the real machine. The install confirmation prompt is skipped
+# automatically when there is no TTY (Homebrew::Ask.interactive?), so CI
+# installs never hang on it.
 
 on:
   pull_request:
     paths:
       - "Casks/*.rb"
+      - "Formula/*.rb"
   push:
     branches:
       - main
     paths:
       - "Casks/*.rb"
+      - "Formula/*.rb"
   workflow_dispatch:
     inputs:
       casks:
         description: "Comma-separated casks to test (empty = all)"
+        required: false
+        default: ""
+      formulae:
+        description: "Comma-separated formulae to test (empty = all)"
         required: false
         default: ""
 
@@ -34,7 +50,7 @@ concurrency:
 jobs:
   smoke-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90 # formula builds compile from source; casks finish in minutes
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
     steps:
@@ -61,37 +77,50 @@ jobs:
           git -C "$TAP_DIR" fetch origin "${{ github.event.pull_request.head.ref }}"
           git -C "$TAP_DIR" checkout --quiet FETCH_HEAD
 
-      - name: Detect casks to test
+      - name: Detect casks and formulae to test
         id: changed
         run: |
           case "$GITHUB_EVENT_NAME" in
             pull_request)
-              FILES=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" HEAD -- 'Casks/*.rb')
+              CASK_FILES=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" HEAD -- 'Casks/*.rb')
+              FORMULA_FILES=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" HEAD -- 'Formula/*.rb')
               ;;
             push)
               # event.before is all-zeros only on the repo's very first push —
               # not a real case for this tap.
-              FILES=$(git diff --name-only "${{ github.event.before }}" HEAD -- 'Casks/*.rb' || true)
+              CASK_FILES=$(git diff --name-only "${{ github.event.before }}" HEAD -- 'Casks/*.rb' || true)
+              FORMULA_FILES=$(git diff --name-only "${{ github.event.before }}" HEAD -- 'Formula/*.rb' || true)
               ;;
             workflow_dispatch)
-              INPUT="${{ github.event.inputs.casks }}"
-              if [ -n "$INPUT" ]; then
-                FILES=$(echo "$INPUT" | tr ',' '\n' | sed 's/^ *//;s/ *$//;s|^|Casks/|;s|$|.rb|')
+              CASK_INPUT="${{ github.event.inputs.casks }}"
+              FORMULA_INPUT="${{ github.event.inputs.formulae }}"
+              if [ -n "$CASK_INPUT" ]; then
+                CASK_FILES=$(echo "$CASK_INPUT" | tr ',' '\n' | sed 's/^ *//;s/ *$//;s|^|Casks/|;s|$|.rb|')
               else
-                FILES=$(ls -1 Casks/*.rb)
+                CASK_FILES=$(ls -1 Casks/*.rb 2>/dev/null || true)
+              fi
+              if [ -n "$FORMULA_INPUT" ]; then
+                FORMULA_FILES=$(echo "$FORMULA_INPUT" | tr ',' '\n' | sed 's/^ *//;s/ *$//;s|^|Formula/|;s|$|.rb|')
+              else
+                FORMULA_FILES=$(ls -1 Formula/*.rb 2>/dev/null || true)
               fi
               ;;
           esac
           {
-            echo "files<<EOF"
-            echo "$FILES"
+            echo "cask_files<<EOF"
+            echo "$CASK_FILES"
+            echo "EOF"
+            echo "formula_files<<EOF"
+            echo "$FORMULA_FILES"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
           echo "Casks to test:"
-          echo "$FILES"
+          echo "$CASK_FILES"
+          echo "Formulae to test:"
+          echo "$FORMULA_FILES"
 
       - name: Install, verify, audit each cask
-        if: steps.changed.outputs.files != ''
+        if: steps.changed.outputs.cask_files != ''
         run: |
           EXIT_CODE=0
           while IFS= read -r file; do
@@ -143,14 +172,69 @@ jobs:
             fi
 
             echo "::endgroup::"
-          done <<< "${{ steps.changed.outputs.files }}"
+          done <<< "${{ steps.changed.outputs.cask_files }}"
+          exit "$EXIT_CODE"
+
+      - name: Install, test, audit each formula
+        if: steps.changed.outputs.formula_files != ''
+        run: |
+          EXIT_CODE=0
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            FORMULA=$(basename "$file" .rb)
+            echo "::group::Testing $FORMULA"
+
+            # Formulae build from source — the slow part. Retry once on
+            # transient download failures; a real compile error fails fast
+            # again and costs one extra build.
+            ATTEMPT=1
+            MAX_ATTEMPTS=2
+            INSTALLED=0
+            while [ "$ATTEMPT" -le "$MAX_ATTEMPTS" ]; do
+              echo "Attempt $ATTEMPT/$MAX_ATTEMPTS: installing nchrtd22/tap/$FORMULA"
+              if brew install --formula "nchrtd22/tap/$FORMULA"; then
+                INSTALLED=1
+                break
+              fi
+              echo "::warning::$FORMULA install failed, retrying in 10s"
+              sleep 10
+              ATTEMPT=$((ATTEMPT + 1))
+            done
+
+            if [ "$INSTALLED" -ne 1 ]; then
+              echo "::error::$FORMULA failed to install after $MAX_ATTEMPTS attempts"
+              EXIT_CODE=1
+              echo "::endgroup::"
+              continue
+            fi
+            echo "OK: $FORMULA installed"
+
+            # Formulae don't copy .desktop files to ~/.local/share — instead
+            # run the formula's own test block (luciole's asserts that
+            # `luciole --version` runs and reports the right version).
+            if brew test "nchrtd22/tap/$FORMULA"; then
+              echo "OK: $FORMULA passes brew test"
+            else
+              echo "::error::$FORMULA fails brew test"
+              EXIT_CODE=1
+            fi
+
+            if brew audit --formula "nchrtd22/tap/$FORMULA"; then
+              echo "OK: $FORMULA passes brew audit"
+            else
+              echo "::error::$FORMULA fails brew audit"
+              EXIT_CODE=1
+            fi
+
+            echo "::endgroup::"
+          done <<< "${{ steps.changed.outputs.formula_files }}"
           exit "$EXIT_CODE"
 
       - name: Summary
         if: always()
         run: |
-          if [ "${{ steps.changed.outputs.files }}" = "" ]; then
-            echo "No casks to test"
+          if [ "${{ steps.changed.outputs.cask_files }}" = "" ] && [ "${{ steps.changed.outputs.formula_files }}" = "" ]; then
+            echo "No casks or formulae to test"
           else
-            echo "Smoke test complete — see job log for per-cask results"
+            echo "Smoke test complete — see job log for per-package results"
           fi
