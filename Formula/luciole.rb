@@ -12,7 +12,8 @@
 # upstream verifies against (GCC/libstdc++ 16.2, glibc).
 #
 # Three host-specific workarounds, each earned by a failed build attempt
-# on 2026-12-21:
+# on 2026-12-21, plus two fixes earned by the CI smoke-test on 2026-12-22
+# (fails_with gcc<=13 below, and brewed-first -rpath-link order in install):
 #  1. stb/stb_image_resize2.h — no homebrew-core formula ships it (the header
 #     moved out of nothings/stb into its own repo in Oct 2026). Vendored below
 #     as a pinned resource; upstream's own Alpine CI uses the same
@@ -43,8 +44,8 @@
 class Luciole < Formula
   desc "Native Wayland file manager with tabs, split view and Miller columns"
   homepage "https://github.com/noctalia-dev/luciole"
-  url "https://github.com/noctalia-dev/luciole/releases/download/v1.2.0/luciole-v1.2.0.tar.gz"
-  sha256 "2c6c80858ddfc7512be5df59e91c80ab926315ff26747c37e75395b1fdbbfed4"
+  url "https://github.com/noctalia-dev/luciole/releases/download/v1.3.0/luciole-v1.3.0.tar.gz"
+  sha256 "3181301b47363956c52930f4c27c0332c9ce73975c3cd67d47d02e52221fca10"
   license "MIT"
 
   livecheck do
@@ -79,6 +80,17 @@ class Luciole < Formula
   depends_on "wayland-protocols"
   depends_on "xz" # liblzma
 
+  # Luciole needs C++23 <print> (libstdc++ headers from GCC 14+). Homebrew on
+  # Linux tries the system gcc-13 first (its Linux CI baseline is Ubuntu 24.04,
+  # whose default gcc is 13); machines that ship /usr/bin/gcc-13 (e.g. GitHub
+  # runner images) would select it and fail to build. Mark GCC 13 and older as
+  # failing so the selection falls through to the brewed gcc (16), which is a
+  # full dependency of this formula anyway.
+  fails_with :gcc do
+    version "13"
+    cause "requires C++23 <print>, which needs libstdc++ from GCC 14 or newer"
+  end
+
   # stb_image_resize2 v2.51 (2026-11-17), public domain / MIT, single header.
   # Pinned to the commit whose content hash is declared here.
   resource "stb_image_resize2" do
@@ -109,9 +121,20 @@ class Luciole < Formula
       -Dbuild_revision=v#{version}
     ]
 
-    # Let the linker find the host's system libraries in their multiarch dir
-    # (see workaround 3 above). Probed, not hardcoded to one layout.
-    link_dirs = %w[/usr/lib/x86_64-linux-gnu /lib/x86_64-linux-gnu /usr/lib64 /usr/lib].select { |d| Dir.exist?(d) }
+    # Link-time library search path (-rpath-link affects linking only; it does
+    # not change the runtime RPATH superenv bakes). ORDER MATTERS: ld searches
+    # -rpath-link dirs before -rpath dirs, so the brewed dirs must come first.
+    # Otherwise an older system lib shadows the brewed one and the link fails
+    # (CI smoke-test 2026-12-22: Ubuntu runner images ship a system libpcre2
+    # older than 10.47, which lacks the @PCRE2_10.47 symbols the brewed glib
+    # was built against — "undefined reference to pcre2_...@PCRE2_10.47").
+    # The system multiarch dirs stay last: brewed curl/libkrb5 need glibc libs
+    # (libresolv, libpthread) that are not in ld's default search path on
+    # GNOME OS (workaround 3 above). All probed, nothing hardcoded.
+    brew_link_dirs = recursive_dependencies.map { |d| d.opt_lib.to_s }.select { |d| Dir.exist?(d) }.uniq
+    system_link_dirs = %w[/usr/lib/x86_64-linux-gnu /lib/x86_64-linux-gnu /usr/lib64 /usr/lib]
+                       .select { |d| Dir.exist?(d) }
+    link_dirs = brew_link_dirs + system_link_dirs
     unless link_dirs.empty?
       link_args = link_dirs.map { |d| "-Wl,-rpath-link,#{d}" }.join(" ")
       args << "-Dc_link_args=#{link_args}" << "-Dcpp_link_args=#{link_args}"
