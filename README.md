@@ -23,6 +23,7 @@ brew tap nchrtd22/homebrew-tap
 | `noson-linux` | Noson — SONOS system controller (also installs `noson-cli`) |
 | `qualcoder` | QualCoder — qualitative data analysis for text, images, audio, video |
 | `twos` | Twos — notes and journaling desktop app |
+| `vibe-desktop` | Mistral Vibe — desktop client for Mistral AI |
 
 ## Formulae
 
