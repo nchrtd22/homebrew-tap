@@ -43,8 +43,8 @@
 class Luciole < Formula
   desc "Native Wayland file manager with tabs, split view and Miller columns"
   homepage "https://github.com/noctalia-dev/luciole"
-  url "https://github.com/noctalia-dev/luciole/releases/download/v1.2.0/luciole-v1.2.0.tar.gz"
-  sha256 "2c6c80858ddfc7512be5df59e91c80ab926315ff26747c37e75395b1fdbbfed4"
+  url "https://github.com/noctalia-dev/luciole/releases/download/v1.3.0/luciole-v1.3.0.tar.gz"
+  sha256 "3181301b47363956c52930f4c27c0332c9ce73975c3cd67d47d02e52221fca10"
   license "MIT"
 
   livecheck do
