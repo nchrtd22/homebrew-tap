@@ -29,7 +29,7 @@ cask "noson-linux" do
     remove "noson.AppImage"
 
     mkdir_p ".local/share/applications", base: :home
-    mkdir_p ".local/share/icons", base: :home
+    mkdir_p ".local/share/icons/hicolor/512x512/apps", base: :home
 
     # AppRun is a symlink to usr/bin/noson-app, and usr/bin/qt.conf makes the
     # binary resolve plugins/qml/translations relative to itself, so the
@@ -48,13 +48,15 @@ cask "noson-linux" do
                     stdout_path: "io.github.janbar.noson.desktop"
     copy "io.github.janbar.noson.desktop", ".local/share/applications/io.github.janbar.noson.desktop",
          target_base: :home
+    # Payload ships only 64x64; place it in 512x512/apps (declared in every
+    # index.theme, and large enough for any requested icon size).
     copy "squashfs-root/usr/share/icons/hicolor/64x64/apps/noson.png",
-         ".local/share/icons/noson.png", target_base: :home
+         ".local/share/icons/hicolor/512x512/apps/noson.png", target_base: :home
   end
 
   uninstall_postflight_steps do
     remove ".local/share/applications/io.github.janbar.noson.desktop", base: :home
-    remove ".local/share/icons/noson.png", base: :home
+    remove ".local/share/icons/hicolor/512x512/apps/noson.png", base: :home
   end
 
   # Noson keeps its settings under ~/.config (Qt QStandardPaths).

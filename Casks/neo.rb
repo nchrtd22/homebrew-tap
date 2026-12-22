@@ -28,7 +28,7 @@ cask "neo" do
     remove "NEO.AppImage"
 
     mkdir_p ".local/share/applications", base: :home
-    mkdir_p ".local/share/icons", base: :home
+    mkdir_p ".local/share/icons/hicolor/512x512/apps", base: :home
 
     # AppRun (electron-builder) self-locates its AppDir via readlink, so the
     # extracted squashfs-root tree is fully self-contained. Keep the wrapper.
@@ -46,13 +46,16 @@ cask "neo" do
                                   "{{staged_path}}/squashfs-root/neo.desktop"],
                     stdout_path: "neo.desktop"
     copy "neo.desktop", ".local/share/applications/neo.desktop", target_base: :home
+    # Payload ships only 1024x1024; stock hicolor index.theme does not
+    # declare that dir, so strict lookup (Compass) never scans it. Place
+    # the image in 512x512/apps, which every index.theme declares.
     copy "squashfs-root/usr/share/icons/hicolor/1024x1024/apps/neo.png",
-         ".local/share/icons/neo.png", target_base: :home
+         ".local/share/icons/hicolor/512x512/apps/neo.png", target_base: :home
   end
 
   uninstall_postflight_steps do
     remove ".local/share/applications/neo.desktop", base: :home
-    remove ".local/share/icons/neo.png", base: :home
+    remove ".local/share/icons/hicolor/512x512/apps/neo.png", base: :home
   end
 
   # Electron userData. The app sets its name at runtime; both plausible

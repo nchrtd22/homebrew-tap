@@ -48,7 +48,7 @@ cask "tidemark" do
     remove "Tidemark.deb", base: :staged_path
 
     mkdir_p ".local/share/applications", base: :home
-    mkdir_p ".local/share/icons", base: :home
+    mkdir_p ".local/share/icons/hicolor/512x512/apps", base: :home
     # Daemon plumbing mirrored from the vendor's system dirs into XDG userspace:
     mkdir_p ".local/share/systemd/user", base: :home
     mkdir_p ".local/share/dbus-1/services", base: :home
@@ -95,7 +95,7 @@ cask "tidemark" do
 
     # 5) Icon (desktop file references it via Icon=io.github.zbndev.Tidemark).
     copy "usr/share/icons/hicolor/512x512/apps/io.github.zbndev.Tidemark.png",
-         ".local/share/icons/io.github.zbndev.Tidemark.png", target_base: :home
+         ".local/share/icons/hicolor/512x512/apps/io.github.zbndev.Tidemark.png", target_base: :home
   end
 
   uninstall_postflight_steps do
@@ -103,7 +103,7 @@ cask "tidemark" do
     remove ".config/autostart/io.github.zbndev.Tidemark.desktop", base: :home
     remove ".local/share/systemd/user/tidemarkd.service", base: :home
     remove ".local/share/dbus-1/services/io.github.zbndev.Tidemark.Daemon.service", base: :home
-    remove ".local/share/icons/io.github.zbndev.Tidemark.png", base: :home
+    remove ".local/share/icons/hicolor/512x512/apps/io.github.zbndev.Tidemark.png", base: :home
   end
 
   # Preferences live in the Secret Service (keyring), keyed by schema

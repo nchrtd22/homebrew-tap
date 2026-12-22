@@ -17,6 +17,7 @@ cask "qualcoder" do
 
   depends_on arch: :x86_64
   depends_on formula: "binutils"   # provides `ar`; pulls in zstd for tar
+  depends_on formula: "gdk-pixbuf" # gdk-pixbuf-thumbnailer: XPM -> PNG
   depends_on :linux
 
   # Homebrew would auto-detect this deb as a zstd archive: there is no Deb
@@ -50,7 +51,7 @@ cask "qualcoder" do
     remove "qualcoder.deb", base: :staged_path
 
     mkdir_p ".local/share/applications", base: :home
-    mkdir_p ".local/share/icons", base: :home
+    mkdir_p ".local/share/icons/hicolor/512x512/apps", base: :home
 
     # Wrapper: PyInstaller onefile is self-locating, but a wrapper keeps
     # the pattern consistent and survives staged_path version changes.
@@ -72,12 +73,18 @@ cask "qualcoder" do
         ],
         stdout_path: "QualCoder.desktop"
     copy "QualCoder.desktop", ".local/share/applications/QualCoder.desktop", target_base: :home
-    copy "usr/share/icons/qualcoder.xpm", ".local/share/icons/qualcoder.xpm", target_base: :home
+    # The deb ships only an XPM, which Rust launchers (Compass) cannot
+    # render (they classify svg/png/jpg only). Convert to PNG.
+    run "{{HOMEBREW_PREFIX}}/opt/gdk-pixbuf/bin/gdk-pixbuf-thumbnailer",
+        args: ["-s", "512", "{{staged_path}}/usr/share/icons/qualcoder.xpm", "qualcoder.png"],
+        base: :staged_path, chdir: "."
+    copy "qualcoder.png",
+         ".local/share/icons/hicolor/512x512/apps/qualcoder.png", target_base: :home
   end
 
   uninstall_postflight_steps do
     remove ".local/share/applications/QualCoder.desktop", base: :home
-    remove ".local/share/icons/qualcoder.xpm", base: :home
+    remove ".local/share/icons/hicolor/512x512/apps/qualcoder.png", base: :home
   end
 
   # QualCoder keeps its settings in ~/.qualcoder (project files live in
