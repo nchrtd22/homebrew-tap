@@ -56,8 +56,17 @@ Wrapper execs `{{staged_path}}/usr/bin/<name>`.
 **Desktop integration (all GUI casks):** sed the vendor's `.desktop` —
 `Exec=` → `{{HOMEBREW_PREFIX}}/bin/<name>`, and fix broken `Icon=` lines
 (vendors ship wrong icon paths depressingly often). Copy the desktop file to
-`~/.local/share/applications/` and the icon to `~/.local/share/icons/`
-(`target_base: :home`). `uninstall_postflight_steps` removes both.
+`~/.local/share/applications/` and the icon into the hicolor theme dir,
+mirroring the payload's own path — e.g.
+`~/.local/share/icons/hicolor/512x512/apps/<name>.png` (`target_base: :home`).
+Never a bare file directly in `~/.local/share/icons/`: spec-compliant
+launchers (Compass) only look in theme subdirs, so bare files are invisible
+there — GNOME Shell's fallback paths mask the bug (earned 2026-12-22, see
+the vibe-desktop icon fix). Match the size dir to the source icon
+(512x512, 1024x1024, 64x64, ...; XPM and SVG too) and keep the basename so
+the desktop file's `Icon=` resolves. After changing icons on a live system,
+refresh the cache: `gtk-update-icon-cache -f -t ~/.local/share/icons/hicolor`.
+`uninstall_postflight_steps` removes both.
 
 **Livecheck:** `strategy :github_latest` on the releases/latest URL for
 GitHub apps (check the tag format — some vendors omit the `v` prefix);
