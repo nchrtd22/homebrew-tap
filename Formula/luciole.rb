@@ -79,6 +79,17 @@ class Luciole < Formula
   depends_on "wayland-protocols"
   depends_on "xz" # liblzma
 
+  # Luciole needs C++23 <print> (libstdc++ headers from GCC 14+). Homebrew on
+  # Linux tries the system gcc-13 first (its Linux CI baseline is Ubuntu 24.04,
+  # whose default gcc is 13); machines that ship /usr/bin/gcc-13 (e.g. GitHub
+  # runner images) would select it and fail to build. Mark GCC 13 and older as
+  # failing so the selection falls through to the brewed gcc (16), which is a
+  # full dependency of this formula anyway.
+  fails_with :gcc do
+    version "13"
+    cause "requires C++23 <print>, which needs libstdc++ from GCC 14 or newer"
+  end
+
   # stb_image_resize2 v2.51 (2026-11-17), public domain / MIT, single header.
   # Pinned to the commit whose content hash is declared here.
   resource "stb_image_resize2" do
