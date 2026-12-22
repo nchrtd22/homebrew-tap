@@ -31,11 +31,16 @@ brew tap nchrtd22/homebrew-tap
 |---------|------------------|
 | `luciole` | Luciole — native Wayland file manager, built from source (C++23, Wayland/EGL) |
 
-Install with `brew install nchrtd22/tap/luciole` (formulae don't use the `--cask` flag), then run it from the terminal with `luciole`. An application-launcher entry additionally requires Homebrew's share dir in `XDG_DATA_DIRS`.
+Install with `brew install nchrtd22/tap/luciole` (formulae don't use the `--cask` flag), then run it from the terminal with `luciole`.
+
+Launcher integration differs between casks and formulae:
+
+- **Casks** install `.desktop` entries and icons directly into `~/.local/share` — visible in GNOME and Compass immediately after install.
+- **Formulae** install into Homebrew's own prefix (`/home/linuxbrew/.linuxbrew/share`). Compass searches that prefix by design (hardcoded in the Compass binary and granted in its Flatpak permissions), so formula apps appear in Compass automatically — no config needed. GNOME's app grid and D-Bus activation only search the standard XDG dirs, so for those they need a one-time per-machine step: symlink the `.desktop`/`.service` files into `~/.local/share` (recommended — survives upgrades and reinstalls), or add the prefix to `XDG_DATA_DIRS` via `~/.config/environment.d/`.
 
 ## Notes
 
 - **Requirements:** [Homebrew](https://brew.sh) on Linux (x86_64)
 - **Updates:** a GitHub Actions workflow checks for new releases weekly and opens bump PRs — pick them up with `brew update && brew upgrade`
-- **Desktop integration:** apps appear in your launcher after install (`.desktop` entries in `~/.local/share/applications`, icons in `~/.local/share/icons`)
+- **Desktop integration:** casks place `.desktop` entries in `~/.local/share/applications` (visible in GNOME + Compass); formulae are picked up by Compass automatically (it searches the Homebrew prefix) — GNOME app grid and D-Bus need the one-time step described under Formulae
 - Inspired by and based on https://github.com/agammemnon/homebrew-tap
