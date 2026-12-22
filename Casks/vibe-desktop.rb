@@ -43,13 +43,15 @@ cask "vibe-desktop" do
                     stdout_path: "ai.mistral.lechat.desktop.desktop"
     copy "ai.mistral.lechat.desktop.desktop",
          ".local/share/applications/ai.mistral.lechat.desktop.desktop", target_base: :home
+    # Icon goes into the hicolor theme dir: spec-compliant launchers only
+    # look in theme subdirs, not at bare files in the icons root.
     copy "squashfs-root/usr/share/icons/hicolor/512x512/apps/le-chat-desktop.png",
-         ".local/share/icons/le-chat-desktop.png", target_base: :home
+         ".local/share/icons/hicolor/512x512/apps/le-chat-desktop.png", target_base: :home
   end
 
   uninstall_postflight_steps do
     remove ".local/share/applications/ai.mistral.lechat.desktop.desktop", base: :home
-    remove ".local/share/icons/le-chat-desktop.png", base: :home
+    remove ".local/share/icons/hicolor/512x512/apps/le-chat-desktop.png", base: :home
   end
 
   # Verified on a real first run: Electron userData and the updater cache.
