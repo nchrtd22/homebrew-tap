@@ -50,7 +50,7 @@ cask "qualcoder" do
     remove "qualcoder.deb", base: :staged_path
 
     mkdir_p ".local/share/applications", base: :home
-    mkdir_p ".local/share/icons", base: :home
+    mkdir_p ".local/share/icons/hicolor/512x512/apps", base: :home
 
     # Wrapper: PyInstaller onefile is self-locating, but a wrapper keeps
     # the pattern consistent and survives staged_path version changes.
@@ -72,12 +72,13 @@ cask "qualcoder" do
         ],
         stdout_path: "QualCoder.desktop"
     copy "QualCoder.desktop", ".local/share/applications/QualCoder.desktop", target_base: :home
-    copy "usr/share/icons/qualcoder.xpm", ".local/share/icons/qualcoder.xpm", target_base: :home
+    copy "usr/share/icons/qualcoder.xpm",
+         ".local/share/icons/hicolor/512x512/apps/qualcoder.xpm", target_base: :home
   end
 
   uninstall_postflight_steps do
     remove ".local/share/applications/QualCoder.desktop", base: :home
-    remove ".local/share/icons/qualcoder.xpm", base: :home
+    remove ".local/share/icons/hicolor/512x512/apps/qualcoder.xpm", base: :home
   end
 
   # QualCoder keeps its settings in ~/.qualcoder (project files live in

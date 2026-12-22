@@ -28,7 +28,7 @@ cask "twos" do
     remove "Twos.AppImage"
 
     mkdir_p ".local/share/applications", base: :home
-    mkdir_p ".local/share/icons", base: :home
+    mkdir_p ".local/share/icons/hicolor/512x512/apps", base: :home
 
     # AppRun (electron-builder) self-locates its AppDir via readlink, so the
     # extracted squashfs-root tree is fully self-contained. Keep the wrapper.
@@ -48,12 +48,12 @@ cask "twos" do
                     stdout_path: "newtwos.desktop"
     copy "newtwos.desktop", ".local/share/applications/newtwos.desktop", target_base: :home
     copy "squashfs-root/usr/share/icons/hicolor/512x512/apps/newtwos.png",
-         ".local/share/icons/newtwos.png", target_base: :home
+         ".local/share/icons/hicolor/512x512/apps/newtwos.png", target_base: :home
   end
 
   uninstall_postflight_steps do
     remove ".local/share/applications/newtwos.desktop", base: :home
-    remove ".local/share/icons/newtwos.png", base: :home
+    remove ".local/share/icons/hicolor/512x512/apps/newtwos.png", base: :home
   end
 
   # Electron userData. The app sets its name at runtime, so both plausible

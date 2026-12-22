@@ -27,7 +27,7 @@ cask "filen" do
     remove "Filen_linux_x86_64.AppImage"
 
     mkdir_p ".local/share/applications", base: :home
-    mkdir_p ".local/share/icons", base: :home
+    mkdir_p ".local/share/icons/hicolor/1024x1024/apps", base: :home
 
     # AppRun (electron-builder) self-locates its AppDir via readlink, so the
     # extracted squashfs-root tree is fully self-contained. Keep the wrapper.
@@ -45,12 +45,12 @@ cask "filen" do
                     stdout_path: "Filen.desktop"
     copy "Filen.desktop", ".local/share/applications/Filen.desktop", target_base: :home
     copy "squashfs-root/usr/share/icons/hicolor/1024x1024/apps/Filen.png",
-         ".local/share/icons/Filen.png", target_base: :home
+         ".local/share/icons/hicolor/1024x1024/apps/Filen.png", target_base: :home
   end
 
   uninstall_postflight_steps do
     remove ".local/share/applications/Filen.desktop", base: :home
-    remove ".local/share/icons/Filen.png", base: :home
+    remove ".local/share/icons/hicolor/1024x1024/apps/Filen.png", base: :home
   end
 
   # Electron userData (verified on first run) + electron-updater cache
