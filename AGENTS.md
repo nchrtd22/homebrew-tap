@@ -56,15 +56,22 @@ Wrapper execs `{{staged_path}}/usr/bin/<name>`.
 **Desktop integration (all GUI casks):** sed the vendor's `.desktop` —
 `Exec=` → `{{HOMEBREW_PREFIX}}/bin/<name>`, and fix broken `Icon=` lines
 (vendors ship wrong icon paths depressingly often). Copy the desktop file to
-`~/.local/share/applications/` and the icon into the hicolor theme dir,
-mirroring the payload's own path — e.g.
+`~/.local/share/applications/` and the icon as a PNG into
 `~/.local/share/icons/hicolor/512x512/apps/<name>.png` (`target_base: :home`).
-Never a bare file directly in `~/.local/share/icons/`: spec-compliant
-launchers (Compass) only look in theme subdirs, so bare files are invisible
-there — GNOME Shell's fallback paths mask the bug (earned 2026-12-22, see
-the vibe-desktop icon fix). Match the size dir to the source icon
-(512x512, 1024x1024, 64x64, ...; XPM and SVG too) and keep the basename so
-the desktop file's `Icon=` resolves. After changing icons on a live system,
+Keep the basename so the desktop file's `Icon=` resolves.
+
+Why 512x512 PNG specifically (earned 2026-12-22, verified against Compass
+0.30.2 source + live experiments): strict lookup (Compass) only scans dirs
+declared in an index.theme — stock hicolor metadata declares 16x16..512x512
+plus scalable, NOT 1024x1024; fixed dirs smaller than the requested icon
+size are skipped; and only svg/png/jpg are renderable (XPM is looked up but
+dropped). Bare files directly in `~/.local/share/icons/` are invisible to
+themed lookup entirely (GNOME Shell's fallback paths mask this). 512x512 PNG
+is declared in every index.theme, large enough for any request, and
+decodable by GTK and Rust UIs alike. Prefer the payload's own 512x512 image
+when it exists; otherwise place the largest available image there. XPM-only
+payloads: convert at install time with gdk-pixbuf-thumbnailer
+(`depends_on formula: "gdk-pixbuf"`). After changing icons on a live system,
 refresh the cache: `gtk-update-icon-cache -f -t ~/.local/share/icons/hicolor`.
 `uninstall_postflight_steps` removes both.
 
