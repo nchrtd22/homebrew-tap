@@ -1,6 +1,6 @@
 # nchrtd22 Homebrew Tap
 
-Personal Homebrew tap of Linux casks — managed installs for apps that ship only as AppImages or debs. Each cask provides full desktop integration, and versions are kept current by an automated weekly check.
+Personal Homebrew tap of Linux casks and formulae — managed installs for apps that ship only as AppImages, debs, or source. Casks provide full desktop integration, and versions are kept current by an automated daily check.
 
 ## Usage
 
@@ -22,6 +22,7 @@ brew tap nchrtd22/homebrew-tap
 | `neo` | NEO — distraction-free word processor for writers |
 | `noson-linux` | Noson — SONOS system controller (also installs `noson-cli`) |
 | `qualcoder` | QualCoder — qualitative data analysis for text, images, audio, video |
+| `tidemark` | Tidemark — AI provider rate-limit quota tracking from the tray |
 | `twos` | Twos — notes and journaling desktop app |
 | `vibe-desktop` | Mistral Vibe — desktop client for Mistral AI |
 
@@ -41,6 +42,6 @@ Launcher integration differs between casks and formulae:
 ## Notes
 
 - **Requirements:** [Homebrew](https://brew.sh) on Linux (x86_64)
-- **Updates:** a GitHub Actions workflow checks for new releases weekly and opens bump PRs — pick them up with `brew update && brew upgrade`
+- **Updates:** a GitHub Actions workflow checks for new releases daily at 06:15 UTC and opens bump PRs — pick them up with `brew update && brew upgrade`
 - **Desktop integration:** casks place `.desktop` entries in `~/.local/share/applications` (visible in GNOME + Compass); formulae are picked up by Compass automatically (it searches the Homebrew prefix) — GNOME app grid and D-Bus need the one-time step described under Formulae
 - Inspired by and based on https://github.com/agammemnon/homebrew-tap
