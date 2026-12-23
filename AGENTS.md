@@ -86,10 +86,12 @@ use `strategy :github_releases` with a regex on the tag instead.
 
 ## CI
 
-- `check.yml` — fetch-checks each changed cask on PRs (URL + sha256).
-- `smoke-test.yml` — installs each changed cask for real on PRs and on
-  pushes to main, proves the `.desktop` entry landed, and runs `brew audit`.
-- `bump.yml` — opens bump PRs Mondays 06:00 (secret:
+- `check.yml` — fetch-checks each changed cask and formula on PRs (URL + sha256,
+  plus formula resources).
+- `smoke-test.yml` — installs each changed cask and formula for real on PRs and on
+  pushes to main, proves cask desktop entries land, and runs `brew audit`.
+  Formulae also get a real source build and `brew test`.
+- `bump.yml` — opens bump PRs daily at 06:15 UTC (secret:
   `HOMEBREW_GITHUB_API_TOKEN`). After changing a workflow file, open bump
   PRs need "Update branch" — a re-run reuses the old workflow file.
 - Actions are pinned to commit SHAs; Dependabot proposes pin updates.
