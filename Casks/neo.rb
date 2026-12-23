@@ -1,10 +1,10 @@
 cask "neo" do
   os linux: "linux"
 
-  version "2.0.2"
-  sha256 "d12750d590066d6e4518c8cc659b51b67ef331412f52670da88b66fda590c2bb"
+  version "2.0.3"
+  sha256 "cc8ca0714d158a8142fb6f68a91a1e7013a8722008f7d15bf585dc9ec09a73ab"
 
-  url "https://github.com/hughhowey/neo/releases/download/v#{version}/NEO-#{version}.AppImage"
+  url "https://github.com/hughhowey/neo/releases/download/v#{version}/NEO-x86_64.AppImage"
   name "NEO"
   desc "Distraction-free word processor for authors"
   homepage "https://github.com/hughhowey/neo"
@@ -21,8 +21,8 @@ cask "neo" do
   binary "neo-wrapper", target: "neo"
 
   preflight_steps do
-    # Avoid version splitting inside the serialised steps.
-    move "NEO-*.AppImage", "NEO.AppImage", source_glob: true
+    # Upstream's Linux filename is versionless; normalize it for the steps below.
+    move "NEO-x86_64.AppImage", "NEO.AppImage"
     set_permissions "NEO.AppImage", "+x"
     run "NEO.AppImage", args: ["--appimage-extract"], base: :staged_path, chdir: "."
     remove "NEO.AppImage"
