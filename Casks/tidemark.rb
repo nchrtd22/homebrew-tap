@@ -1,8 +1,8 @@
 cask "tidemark" do
   os linux: "linux"
 
-  version "0.6.5"
-  sha256 "8ddce0ca47a8039dc785a9474ab801227b00b467a5d1b7754eec67b2399e92a5"
+  version "0.6.6"
+  sha256 "856a10b576bad70a93362125039ef000296a145af18c26315da077a2a486ce01"
 
   # Vendor tags are "v"-prefixed (github_latest strips the v).
   url "https://github.com/zbndev/tidemark/releases/download/v#{version}/Tidemark-v#{version}.deb"
