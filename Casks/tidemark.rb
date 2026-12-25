@@ -1,8 +1,8 @@
 cask "tidemark" do
   os linux: "linux"
 
-  version "0.6.6"
-  sha256 "856a10b576bad70a93362125039ef000296a145af18c26315da077a2a486ce01"
+  version "0.6.7"
+  sha256 "dbe19ac6438792a262875ce56d40d5c76612d415cf07806fea1d0229e96cef41"
 
   # Vendor tags are "v"-prefixed (github_latest strips the v).
   url "https://github.com/zbndev/tidemark/releases/download/v#{version}/Tidemark-v#{version}.deb"
@@ -16,9 +16,8 @@ cask "tidemark" do
   end
 
   depends_on arch: :x86_64
-  depends_on formula: "binutils"   # provides `ar` for the Deb unpack
+  depends_on formula: "binutils" # provides `ar` for the Deb unpack
   depends_on :linux
-
   # Vendor artifact is a Deb: brew has no Deb strategy (and mis-sniffs zst
   # members as zstd archives), so stage it as-is and unpack in preflight.
   container type: :naked
@@ -28,7 +27,7 @@ cask "tidemark" do
   # no webkit, no toolkit bundling). Direct symlinks survive version bumps.
   binary "usr/bin/tidemark",    target: "tidemark"
   binary "usr/bin/tidemarkctl", target: "tidemarkctl"
-  binary "usr/bin/tidemarkd",    target: "tidemarkd"
+  binary "usr/bin/tidemarkd", target: "tidemarkd"
 
   preflight_steps do
     # Deb unpack (Route B, QualCoder/espanso pattern):
@@ -58,8 +57,8 @@ cask "tidemark" do
   postflight_steps do
     # 1) Applications entry: point the bare `Exec=tidemark` at our binary.
     run "/bin/sed",
-        args: ["-e", "s|^Exec=tidemark$|Exec={{HOMEBREW_PREFIX}}/bin/tidemark|",
-               "{{staged_path}}/usr/share/applications/io.github.zbndev.Tidemark.desktop"],
+        args:        ["-e", "s|^Exec=tidemark$|Exec={{HOMEBREW_PREFIX}}/bin/tidemark|",
+                      "{{staged_path}}/usr/share/applications/io.github.zbndev.Tidemark.desktop"],
         stdout_path: "io.github.zbndev.Tidemark.desktop"
     copy "io.github.zbndev.Tidemark.desktop",
          ".local/share/applications/io.github.zbndev.Tidemark.desktop", target_base: :home
@@ -67,8 +66,8 @@ cask "tidemark" do
     # 2) XDG autostart (vendor ships it in /etc/xdg/autostart; user-space
     #    equivalent lives in ~/.config/autostart): tray resident at login.
     run "/bin/sed",
-        args: ["-e", "s|^Exec=tidemark --background$|Exec={{HOMEBREW_PREFIX}}/bin/tidemark --background|",
-               "{{staged_path}}/etc/xdg/autostart/io.github.zbndev.Tidemark.desktop"],
+        args:        ["-e", "s|^Exec=tidemark --background$|Exec={{HOMEBREW_PREFIX}}/bin/tidemark --background|",
+                      "{{staged_path}}/etc/xdg/autostart/io.github.zbndev.Tidemark.desktop"],
         stdout_path: "tidemark-autostart.desktop"
     copy "tidemark-autostart.desktop",
          ".config/autostart/io.github.zbndev.Tidemark.desktop", target_base: :home
@@ -79,16 +78,16 @@ cask "tidemark" do
     #    Type=dbus, WantedBy=default.target). Enabling stays manual — the
     #    cask never runs systemctl (no user session in CI).
     run "/bin/sed",
-        args: ["-e", "s|^ExecStart=/usr/bin/tidemarkd|ExecStart={{HOMEBREW_PREFIX}}/bin/tidemarkd|",
-               "{{staged_path}}/usr/lib/systemd/user/tidemarkd.service"],
+        args:        ["-e", "s|^ExecStart=/usr/bin/tidemarkd|ExecStart={{HOMEBREW_PREFIX}}/bin/tidemarkd|",
+                      "{{staged_path}}/usr/lib/systemd/user/tidemarkd.service"],
         stdout_path: "tidemarkd.service"
     copy "tidemarkd.service", ".local/share/systemd/user/tidemarkd.service", target_base: :home
 
     # 4) D-Bus activation: same Exec swap; SystemdService= stays as-is, and
     #    dbus-broker watches ~/.local/share/dbus-1/services live (no reload).
     run "/bin/sed",
-        args: ["-e", "s|^Exec=/usr/bin/tidemarkd|Exec={{HOMEBREW_PREFIX}}/bin/tidemarkd|",
-               "{{staged_path}}/usr/share/dbus-1/services/io.github.zbndev.Tidemark.Daemon.service"],
+        args:        ["-e", "s|^Exec=/usr/bin/tidemarkd|Exec={{HOMEBREW_PREFIX}}/bin/tidemarkd|",
+                      "{{staged_path}}/usr/share/dbus-1/services/io.github.zbndev.Tidemark.Daemon.service"],
         stdout_path: "io.github.zbndev.Tidemark.Daemon.service"
     copy "io.github.zbndev.Tidemark.Daemon.service",
          ".local/share/dbus-1/services/io.github.zbndev.Tidemark.Daemon.service", target_base: :home
@@ -111,5 +110,8 @@ cask "tidemark" do
   # them as paths. To also clear stored provider keys:
   #   secret-tool clear xdg:schema io.github.zbndev.Tidemark.ProviderKey
   # On-disk paths verified at first launch (no cache dir is created).
-  zap trash: ["~/.config/tidemark", "~/.local/share/tidemark"]
+  zap trash: [
+    "~/.config/tidemark",
+    "~/.local/share/tidemark",
+  ]
 end
