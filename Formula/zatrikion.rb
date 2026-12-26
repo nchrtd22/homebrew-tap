@@ -16,6 +16,11 @@
 #    Same pin as packaging/fetch-chess.sh in the source repo.
 #  - All GTK/libadwaita/librsvg/libsecret libraries come from homebrew-core.
 #    Homebrew's superenv bakes their RPATHs at build time.
+#
+# Desktop integration: Homebrew sandboxes post_install, so the formula cannot
+# write to ~/.local/share. After install/upgrade, copy the desktop file and
+# icon manually (see caveats) — the same workflow used for the other
+# formula-based apps in this tap (e.g. Luciole).
 class Zatrikion < Formula
   desc "Play on Lichess and review your games with Stockfish"
   homepage "https://github.com/nchrtd22/zatrikion"
@@ -28,7 +33,7 @@ class Zatrikion < Formula
     url :stable
     strategy :github_latest
   end
-  # python-chess 2.0.0 — not in homebrew-core. Pinned wheel, GPL-3.0-or-later.
+
   depends_on "gettext" => :build
   depends_on "adwaita-icon-theme"
   depends_on "gsettings-desktop-schemas"
@@ -71,10 +76,15 @@ class Zatrikion < Formula
     <<~EOS
       Run Zatrikion with: zatrikion
 
-      To see Zatrikion in your application launcher, add Homebrew's share
-      directory to XDG_DATA_DIRS (e.g. in ~/.config/environment.d/):
-        XDG_DATA_DIRS=#{HOMEBREW_PREFIX}/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}
-      then log out and back in.
+      To appear in your application launcher, copy the desktop file and icon
+      (Homebrew sandboxes post_install, so the formula cannot do this for you):
+
+        mkdir -p ~/.local/share/applications ~/.local/share/icons/hicolor/scalable/apps
+        sed 's|^Exec=zatrikion$|Exec=#{HOMEBREW_PREFIX}/bin/zatrikion|' \
+            #{prefix}/share/applications/gr.brownbear.Zatrikion.desktop \
+            > ~/.local/share/applications/gr.brownbear.Zatrikion.desktop
+        cp #{prefix}/share/icons/hicolor/scalable/apps/gr.brownbear.Zatrikion.svg \
+            ~/.local/share/icons/hicolor/scalable/apps/
     EOS
   end
 
