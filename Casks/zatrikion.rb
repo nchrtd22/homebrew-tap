@@ -1,13 +1,14 @@
 cask "zatrikion" do
   os linux: "linux"
 
-  version "0.1.0"
-  sha256 "f2ca5414e36cce95f948e496241fbb925488203c7b0e0cb7d613c7591209c7a9"
+  version "0.2.0"
+  sha256 "9138994567ae93f75b2af0db6e801c904f0d270313a3fc40c2ab2950c3b73260"
 
-  url "https://github.com/giannistolou/zatrikion/releases/download/v#{version}/Zatrikion-#{version}-x86_64.AppImage"
+  # Tracks the nchrtd22 fork (upstream: giannistolou/zatrikion).
+  url "https://github.com/nchrtd22/zatrikion/releases/download/v#{version}/Zatrikion-#{version}-x86_64.AppImage"
   name "Zatrikion"
   desc "Play on Lichess and review your games with Stockfish"
-  homepage "https://github.com/giannistolou/zatrikion"
+  homepage "https://github.com/nchrtd22/zatrikion"
 
   livecheck do
     url :url
