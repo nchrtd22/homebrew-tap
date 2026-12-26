@@ -30,8 +30,8 @@ class Zatrikion < Formula
   head "https://github.com/nchrtd22/zatrikion.git", branch: "main"
 
   livecheck do
-    url :stable
-    strategy :github_latest
+    url :head
+    strategy :git
   end
 
   depends_on "gettext" => :build

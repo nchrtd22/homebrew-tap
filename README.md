@@ -25,15 +25,15 @@ brew tap nchrtd22/homebrew-tap
 | `tidemark` | Tidemark — AI provider rate-limit quota tracking from the tray |
 | `twos` | Twos — notes and journaling desktop app |
 | `vibe-desktop` | Mistral Vibe — desktop client for Mistral AI |
-| `zatrikion` | Zatrikion — GNOME chess app: play on Lichess, review games with Stockfish |
 
 ## Formulae
 
 | Formula | What it installs |
 |---------|------------------|
 | `luciole` | Luciole — native Wayland file manager, built from source (C++23, Wayland/EGL) |
+| `zatrikion` | Zatrikion — GNOME chess app: play on Lichess, review games with Stockfish, built from source |
 
-Install with `brew install nchrtd22/tap/luciole` (formulae don't use the `--cask` flag), then run it from the terminal with `luciole`.
+Install with `brew install nchrtd22/tap/<formula>` (formulae don't use the `--cask` flag), then run from the terminal.
 
 Launcher integration differs between casks and formulae:
 
