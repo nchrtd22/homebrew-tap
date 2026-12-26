@@ -25,6 +25,7 @@ brew tap nchrtd22/homebrew-tap
 | `tidemark` | Tidemark — AI provider rate-limit quota tracking from the tray |
 | `twos` | Twos — notes and journaling desktop app |
 | `vibe-desktop` | Mistral Vibe — desktop client for Mistral AI |
+| `zatrikion` | Zatrikion — GNOME chess app: play on Lichess, review games with Stockfish |
 
 ## Formulae
 
