@@ -4,7 +4,7 @@ cask "qualcoder" do
   version "4.0"
   sha256 "598aec2c4cd6b972896629971a3b9317b803c9e77ebe3d8e4f20cbfc610be5e5"
 
-  # Note: QualCoder tags have NO "v" prefix
+  # NOTE: QualCoder tags have NO "v" prefix
   url "https://github.com/ccbogel/QualCoder/releases/download/#{version}/qualcoder_#{version}_amd64.deb"
   name "QualCoder"
   desc "Qualitative data analysis for text, images, audio, video"
@@ -19,7 +19,6 @@ cask "qualcoder" do
   depends_on formula: "binutils"   # provides `ar`; pulls in zstd for tar
   depends_on formula: "gdk-pixbuf" # gdk-pixbuf-thumbnailer: XPM -> PNG
   depends_on :linux
-
   # Homebrew would auto-detect this deb as a zstd archive: there is no Deb
   # unpack strategy, and the embedded control.tar.zst (zstd magic at offset
   # 132) falls inside the 262-byte magic-number window of the unanchored
@@ -66,7 +65,7 @@ cask "qualcoder" do
     # Fix the vendor's desktop file (their Icon= points at a .png that the
     # deb doesn't ship — it ships an .xpm) and point Exec at our binary.
     run "/bin/sed",
-        args: [
+        args:        [
           "-e", "s|^Exec=/usr/bin/qualcoder|Exec={{HOMEBREW_PREFIX}}/bin/qualcoder|",
           "-e", "s|^Icon=/usr/share/icons/qualcoder.png|Icon=qualcoder|",
           "{{staged_path}}/usr/share/applications/QualCoder.desktop"
@@ -90,5 +89,5 @@ cask "qualcoder" do
   # QualCoder keeps its settings in ~/.qualcoder (project files live in
   # the user's own project folders and are untouched by zap).
   # TODO: verify at first launch before pushing.
-  zap trash: ["~/.qualcoder"]
+  zap trash: "~/.qualcoder"
 end
